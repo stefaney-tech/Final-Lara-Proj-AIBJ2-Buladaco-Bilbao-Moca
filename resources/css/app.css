@@ -1,3 +1,146 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Keeps Alpine elements hidden until Alpine is ready */
+[x-cloak] {
+    display: none !important;
+}
+
+@layer components {
+    .field-label {
+        @apply block text-sm font-semibold text-[#1B1613];
+    }
+
+    .field-input {
+        @apply rounded-full border border-[#1B1613]/50 bg-white px-5 py-2.5 text-sm text-[#1B1613] placeholder-[#6B7463] shadow-none focus:border-[#4A6636] focus:ring-2 focus:ring-[#88B063]/40;
+    }
+
+    .field-input:disabled,
+    .field-input[readonly] {
+        @apply cursor-not-allowed bg-[#E9EEE3] text-[#5A6352];
+    }
+
+    textarea.field-input,
+    select.field-input {
+        @apply rounded-2xl;
+    }
+
+    input.field-input:-webkit-autofill {
+        -webkit-text-fill-color: #1B1613;
+    }
+
+    .field-help {
+        @apply text-xs text-[#5A6352];
+    }
+
+    .field-error {
+        @apply text-xs font-medium text-[#9A3412];
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center rounded-full bg-[#1B1613] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#26201C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#88B063] focus-visible:ring-offset-2;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center rounded-full border border-[#1B1613]/20 bg-white/80 px-5 py-2.5 text-sm font-medium text-[#1B1613] transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#88B063] focus-visible:ring-offset-2;
+    }
+
+    .btn-danger {
+        @apply inline-flex items-center justify-center rounded-full bg-[#D95D39] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#B84A2B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D39] focus-visible:ring-offset-2;
+    }
+
+    .glass-modal {
+        @apply rounded-[2rem] border border-white/50 bg-[#F4F7F0]/95 p-6 text-[#1B1613] shadow-[0_24px_60px_-15px_rgba(14,18,11,0.45)] backdrop-blur-2xl lg:p-8;
+    }
+
+    .glass-modal-backdrop {
+        @apply bg-[#1B1613]/55 backdrop-blur-sm;
+    }
+
+    dialog.glass-modal::backdrop {
+        @apply bg-[#1B1613]/55 backdrop-blur-sm;
+    }
+
+    .brand-logo-image {
+        filter: hue-rotate(95deg) saturate(0.62) brightness(1.12);
+    }
+
+    /*
+     * Botanical frosted-glass canvas.
+     * Layers (top to bottom): mist highlight, sunlit sage bloom,
+     * deep forest shadows, then the base moss gradient.
+     * .moss-canvas is kept as an alias so the app layout also gets it.
+     */
+    .moss-glass-canvas,
+    .moss-canvas {
+        background-color: #4a6636;
+        background-image:
+            radial-gradient(
+                60% 50% at 78% 12%,
+                rgba(244, 247, 240, 0.12),
+                transparent 70%
+            ),
+            radial-gradient(
+                55% 55% at 12% 18%,
+                rgba(163, 198, 128, 0.32),
+                transparent 70%
+            ),
+            radial-gradient(
+                60% 60% at 88% 92%,
+                rgba(20, 21, 18, 0.38),
+                transparent 70%
+            ),
+            radial-gradient(
+                45% 45% at 8% 95%,
+                rgba(20, 21, 18, 0.28),
+                transparent 70%
+            ),
+            linear-gradient(135deg, #4a6636 0%, #5f7b47 48%, #3b522a 100%);
+        background-repeat: no-repeat;
+        background-size: cover;
+    }
+
+    /* "fixed" backgrounds are unreliable on mobile browsers, so desktop only */
+    @media (min-width: 1024px) {
+        .moss-glass-canvas,
+        .moss-canvas {
+            background-attachment: fixed;
+        }
+    }
+
+    /*
+     * Specular edge for a frosted pane.
+     * Blur, tint and border come from Tailwind utilities in the markup;
+     * this adds the inner highlight and a feathered gradient border.
+     */
+    .glass-pane {
+        position: absolute;
+        box-shadow:
+            inset 1px 1px 0 rgba(255, 255, 255, 0.28),
+            inset 0 0 48px rgba(255, 255, 255, 0.04),
+            0 40px 80px -40px rgba(20, 21, 18, 0.55);
+    }
+
+    .glass-pane::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 1px;
+        border-radius: inherit;
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.35),
+            rgba(255, 255, 255, 0) 45%,
+            rgba(255, 255, 255, 0.12)
+        );
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+            linear-gradient(#000 0 0) content-box exclude,
+            linear-gradient(#000 0 0);
+        pointer-events: none;
+    }
+}
