@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -23,7 +25,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -34,7 +36,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -51,7 +53,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -69,5 +71,33 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_staff_cannot_request_a_self_service_password_reset(): void
+    {
+        Notification::fake();
+        $staff = User::factory()->create(['role' => 'staff']);
+
+        $this->from('/forgot-password')
+            ->post('/forgot-password', ['email' => $staff->email])
+            ->assertRedirect('/forgot-password')
+            ->assertSessionHasErrors('email');
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_staff_cannot_use_an_existing_reset_token(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $token = Password::createToken($staff);
+
+        $this->post('/reset-password', [
+            'token' => $token,
+            'email' => $staff->email,
+            'password' => 'replacement-password',
+            'password_confirmation' => 'replacement-password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertTrue(Hash::check('password', $staff->fresh()->password));
     }
 }
