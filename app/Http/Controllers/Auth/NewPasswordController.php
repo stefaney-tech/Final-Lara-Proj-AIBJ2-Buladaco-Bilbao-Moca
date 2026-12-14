@@ -31,11 +31,20 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
+
+        if (User::query()
+            ->where('email', $validated['email'])
+            ->where('role', 'staff')
+            ->exists()) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Staff password resets are managed by an administrator.']);
+        }
 
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
